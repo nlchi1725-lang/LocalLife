@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalLife - Khám phá địa điểm địa phương</title>
+<link rel="icon" type="image/png" href="https://i.ibb.co/LLWsKH2/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.premium-toast {
+  position: fixed !important; /* Thêm !important để ép trình duyệt luôn cố định theo màn hình */
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  z-index: 999999; /* Đẩy lên lớp cao nhất để tránh bị che khuất */
+  transition: bottom 0.4s ease, opacity 0.4s ease;
+  max-width: 380px;
+  width: calc(100% - 40px);
+  border-left: 4px solid #f2a93b;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.premium-toast.show {
+  bottom: 30px; /* Đẩy lên khi kích hoạt */
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crown-icon {
+  width: 28px;
+  height: 28px;
+  color: #f2a93b; /* Icon màu vàng gold */
+  flex-shrink: 0;
+}
+
+.toast-text h4 {
+  margin: 0 0 2px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f2a93b;
+}
+
+.toast-text p {
+  margin: 0;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+  :root{
+    --forest:#153A2C;
+    --forest-deep:#0E2A20;
+    --moss:#4C7A3D;
+    --leaf:#8FB93E;
+    --leaf-soft:#B7D67A;
+    --sun:#F2A93B;
+    --paper:#FFFFFF;
+    --mist:#F5F7F3;
+    --mist-deep:#EDF1E9;
+    --stone:#E1E6DD;
+    --ink:#152019;
+    --ink-soft:#5C6960;
+    --ink-faint:#8B9A8E;
+    --radius-lg:28px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow-sm: 0 2px 10px rgba(21,32,25,0.06);
+    --shadow-md: 0 12px 30px rgba(21,32,25,0.10);
+    --shadow-lg: 0 24px 60px rgba(21,32,25,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Be Vietnam Pro', sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.display{
+    font-family:'Sora', sans-serif;
+    margin:0;
+    letter-spacing:-0.02em;
+  }
+  p{margin:0;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+    color:var(--moss);
+    background:rgba(143,185,62,0.12);
+    padding:6px 14px;border-radius:100px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--leaf);}
+
+  /* ===== NAV ===== */
+  .nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(255,255,255,0.72);
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    border-bottom:1px solid rgba(21,32,25,0.06);
+  }
+  .nav-inner{
+    max-width:1240px;margin:0 auto;padding:14px 32px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--forest);}
+  .brand img{width:34px;height:34px;object-fit:contain;}
+  .nav-links{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;}
+  .nav-links a{
+    font-size:14.5px;font-weight:500;color:var(--ink-soft);
+    padding:9px 14px;border-radius:100px;transition:.2s;
+    white-space:nowrap;
+  }
+  .nav-links a:hover{color:var(--forest);background:var(--mist-deep);}
+  .nav-links a.active{color:var(--forest);font-weight:600;}
+  .nav-cta{display:flex;align-items:center;gap:10px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 22px;border-radius:100px;font-weight:600;font-size:14.5px;
+    transition:.2s ease; white-space:nowrap;
+  }
+  .btn-primary{background:var(--forest);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-primary:hover{background:var(--forest-deep);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+  .btn-ghost{background:transparent;color:var(--forest);border:1.5px solid var(--stone);}
+  .btn-ghost:hover{border-color:var(--moss);background:var(--mist-deep);}
+  .btn-sun{background:var(--sun);color:var(--forest-deep);}
+  .btn-sun:hover{filter:brightness(1.05);transform:translateY(-1px);}
+  .btn-sm{padding:8px 16px;font-size:13.5px;}
+  .menu-toggle{display:none;background:none;border:none;padding:8px;}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;overflow:hidden;
+    background:linear-gradient(180deg, var(--mist) 0%, #ffffff 65%);
+    padding:76px 0 90px;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;
+  }
+  .hero h1{
+    font-size:46px;line-height:1.12;font-weight:700;color:var(--forest-deep);
+    margin-top:20px;
+  }
+  .hero h1 .accent{color:var(--moss);position:relative;}
+  .hero p.sub{
+    margin-top:20px;font-size:17px;line-height:1.65;color:var(--ink-soft);max-width:480px;
+  }
+  .search-bar{
+    margin-top:32px;display:flex;align-items:center;gap:6px;
+    background:#fff;border:1.5px solid var(--stone);border-radius:100px;
+    padding:8px 8px 8px 22px;box-shadow:var(--shadow-md);max-width:520px;
+  }
+  .search-bar input{
+    flex:1;border:none;outline:none;font-size:15px;font-family:inherit;color:var(--ink);background:transparent;
+  }
+  .search-bar input::placeholder{color:#98A69C;}
+  .search-bar button{
+    background:var(--leaf);color:var(--forest-deep);padding:12px 22px;border-radius:100px;
+    font-weight:700;font-size:14px;transition:.2s;
+  }
+  .search-bar button:hover{background:var(--moss);color:#fff;}
+  .hero-ctas{display:flex;gap:14px;margin-top:26px;}
+  .search-toast{
+    margin-top:14px;font-size:13.5px;color:var(--moss);font-weight:600;
+    opacity:0;transform:translateY(-4px);transition:.3s;
+  }
+  .search-toast.show{opacity:1;transform:translateY(0);}
+.random-trip{
+
+display:grid;
+
+grid-template-columns:1fr 420px;
+
+gap:50px;
+
+align-items:center;
+
+}
+.random-place{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:center;
+}
+.random-place .eyebrow{
+    display:inline-flex;
+    margin-bottom:20px;
+}
+.random-result{
+    background:#fff;
+    border-radius:20px;
+    padding:30px;
+    border:1px solid var(--stone);
+    box-shadow:var(--shadow-md);
+}
+
+.random-result h3{
+    font-size:28px;
+    color:var(--forest);
+    margin-bottom:12px;
+}
+.random-right{
+
+background:white;
+
+border-radius:24px;
+
+padding:20px;
+
+box-shadow:var(--shadow-lg);
+
+text-align:center;
+
+}
+
+.random-right img{
+
+width:100%;
+
+height:240px;
+
+object-fit:cover;
+
+border-radius:18px;
+
+margin-bottom:16px;
+
+}
+#randomImage{
+    width:100%;
+    height:240px;
+    object-fit:cover;
+    border-radius:18px;
+}
+
+.random-right h3{
+
+font-size:24px;
+
+color:var(--forest);
+
+margin-bottom:10px;
+
+}
+
+.random-place h2{
+    font-size:52px;
+    line-height:1.2;
+    margin:0 0 18px;
+    color:var(--forest-deep);
+}
+.random-place p{
+    font-size:20px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    margin:0 0 28px;
+    max-width:420px;
+}
+
+.random-place .btn{
+    margin-top:4px;
+}  /* Map illustration */
+  .map-card{
+    position:relative;border-radius:var(--radius-lg);
+    background:linear-gradient(160deg,#EAF1E3 0%, #DCEAD1 100%);
+    box-shadow:var(--shadow-lg);
+    aspect-ratio:4/3.6; overflow:hidden;
+    border:1px solid rgba(255,255,255,0.6);
+  }
+  .map-card svg{position:absolute;inset:0;width:100%;height:100%;}
+  .pin{
+    position:absolute;transform:translate(-50%,-100%);
+    cursor:pointer;
+  }
+  .pin-dot{
+    width:16px;height:16px;border-radius:50%;background:var(--forest);
+    border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.25);position:relative;z-index:2;
+  }
+  .pin.sun .pin-dot{background:var(--sun);}
+  .pin-pulse{
+    position:absolute;top:50%;left:50%;width:16px;height:16px;border-radius:50%;
+    background:var(--leaf);opacity:.55;transform:translate(-50%,-50%);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{transform:translate(-50%,-50%) scale(1);opacity:.5;}
+    100%{transform:translate(-50%,-50%) scale(3.4);opacity:0;}
+  }
+  .pin-label{
+    position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);
+    background:#fff;padding:8px 12px;border-radius:12px;box-shadow:var(--shadow-md);
+    font-size:12.5px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;
+    transition:.18s; z-index:5;
+  }
+  .pin-label span{display:block;font-weight:500;color:var(--ink-soft);font-size:11px;margin-top:2px;}
+  .pin:hover .pin-label{opacity:1;transform:translateX(-50%) translateY(0);}
+  .pin:hover .pin-dot{transform:scale(1.2);}
+
+  /* ===== SECTION shell ===== */
+  .section{padding:88px 0;}
+  .section-head{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px;flex-wrap:wrap;
+  }
+  .section-head h2{font-size:32px;color:var(--forest-deep);font-weight:700;}
+  .section-head p{color:var(--ink-soft);font-size:15.5px;margin-top:10px;max-width:460px;}
+.view-all{
+    display:flex;
+    justify-content:flex-end;
+    width:100%;
+    margin-top:24px;
+    padding-right:8px;   }
+.view-all-link{
+    color: var(--forest);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.view-all-link:hover{
+    color: var(--moss);
+}  /* ===== Filter tabs ===== */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px;}
+  .tab{
+    padding:10px 18px;border-radius:100px;font-size:14px;font-weight:600;
+    background:var(--mist-deep);color:var(--ink-soft);transition:.18s;
+    border:1.5px solid transparent;
+  }
+  .tab.active{background:var(--forest);color:#fff;}
+  .tab:not(.active):hover{border-color:var(--moss);color:var(--forest);}
+
+  /* ===== Place cards ===== */
+  .card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .place-card{
+    background:#fff;border-radius:var(--radius-md);border:1px solid var(--stone);
+    overflow:hidden;transition:.25s ease; display:flex;flex-direction:column;
+  }
+  .place-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:transparent;}
+  .place-card.hidden-card{display:none;}
+  .place-img{
+    height:150px;position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+.place-img{
+    height:150px;
+    position:relative;
+    overflow:hidden;
+}
+.place-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+.place-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+}
+  .place-img svg{width:64px;height:64px;}
+  .place-badge{
+    position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.92);
+    padding:5px 11px;border-radius:100px;font-size:11.5px;font-weight:700;color:var(--forest);
+    display:flex;align-items:center;gap:5px;
+  }
+  .place-badge svg{width:12px;height:12px;}
+  .place-body{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px;}
+.favorite-btn{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:#fff;
+    border:1px solid var(--stone);
+    color:#999;
+    font-size:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    transition:.2s;
+}
+
+.favorite-btn:hover{
+    color:#E74C3C;
+    border-color:#E74C3C;
+}
+
+.favorite-btn.active{
+    background:#FFE8E8;
+    color:#E74C3C;
+    border-color:#E74C3C;
+}
+  .place-name{font-weight:700;font-size:15.5px;color:var(--forest-deep);font-family:'Sora',sans-serif;}
+.place-voucher {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #D35400; 
+  background: rgba(242, 169, 59, 0.12);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  margin-top: 2px;
+margin-bottom: 2px;
+}
+.place-voucher b {
+  color: #C0392B;  font-weight: 700;
+}
+@keyframes pulse-count {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); color: #E74C3C; }
+  100% { transform: scale(1); }
+}
+.pulse-change {
+  animation: pulse-count 0.4s ease-in-out;
+}
+  .place-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;            font-size: 12px;       color: #666;           margin-top: 4px;    
+  margin-bottom: 2px; 
+}
+  .place-meta .rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  color: #F2A93B;    
+}
+
+.place-meta .rating svg {
+  width: 14px;
+  height: 14px;
+}
+ .place-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #eee; /* Nếu layout cũ của bạn có đường kẻ */
+  margin-top: auto; /* Đòn quyết định: Luôn đẩy phần giá xuống sát đáy card */
+}
+  .place-cta .price{font-weight:700;color:var(--moss);font-size:13.5px;}
+  .place-cta a{font-size:13px;font-weight:700;color:var(--forest);display:flex;align-items:center;gap:4px;}
+  .place-cta a svg{width:14px;height:14px;transition:.2s;}
+  .place-cta a:hover svg{transform:translateX(3px);}
+
+  /* ===== AI Planner ===== */
+  .planner{
+    background:var(--forest-deep);border-radius:var(--radius-lg);
+    padding:56px;color:#fff;position:relative;overflow:hidden;
+  }
+  .planner-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;position:relative;z-index:2;}
+  .planner-copy .eyebrow{background:rgba(143,185,62,0.2);color:var(--leaf-soft);}
+  .planner-copy h2{color:#fff;font-size:30px;margin-top:16px;}
+  .planner-copy p{color:rgba(255,255,255,0.68);margin-top:14px;font-size:15px;line-height:1.6;max-width:400px;}
+  .chat-card{
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+    border-radius:var(--radius-md); padding:20px; backdrop-filter:blur(10px);
+  }
+  .chat-msg{
+    background:rgba(255,255,255,0.1);padding:12px 16px;border-radius:14px 14px 14px 4px;
+    font-size:14px;margin-bottom:14px;max-width:90%;
+  }
+  .chat-msg.user{
+    margin-left:auto;background:var(--leaf);color:var(--forest-deep);font-weight:600;
+    border-radius:14px 14px 4px 14px;
+  }
+  .planner-form{display:flex;gap:8px;margin-top:4px;}
+  .chat-hint{
+    font-size:13px;color:rgba(255,255,255,0.55);line-height:1.5;
+    padding:10px 2px 14px;font-style:italic;
+  }
+  #chatMessages:empty{display:none;}
+  .planner-form input{
+    flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);
+    border-radius:100px;padding:12px 18px;color:#fff;font-size:13.5px;outline:none;font-family:inherit;
+  }
+  .planner-form input::placeholder{color:rgba(255,255,255,0.45);}
+  .planner-form button{
+    background:var(--leaf);color:var(--forest-deep);border-radius:100px;padding:12px 20px;font-weight:700;font-size:13px;
+    display:flex;align-items:center;gap:6px;transition:.2s;
+  }
+  .planner-form button:hover{background:#fff;}
+  .itinerary{margin-top:16px;position:relative;padding-left:22px;}
+  .itinerary-line{position:absolute;left:6px;top:8px;bottom:8px;width:2px;}
+  .itin-item{position:relative;padding-bottom:18px;opacity:0;transform:translateX(-8px);transition:.4s ease;}
+  .itin-item.show{opacity:1;transform:translateX(0);}
+  .itin-item:last-child{padding-bottom:0;}
+  .itin-dot{
+    position:absolute;left:-22px;top:2px;width:12px;height:12px;border-radius:50%;
+    background:var(--leaf);border:2px solid var(--forest-deep);
+  }
+  .itin-time{font-size:11.5px;color:var(--leaf-soft);font-weight:700;letter-spacing:.03em;}
+  .itin-name{font-size:14.5px;font-weight:700;margin-top:2px;}
+  .itin-price{font-size:12.5px;color:rgba(255,255,255,0.6);margin-top:2px;}
+  .itin-total{
+    margin-top:6px;display:flex;justify-content:space-between;align-items:center;
+    padding-top:14px;border-top:1px dashed rgba(255,255,255,0.18);font-size:13.5px;
+    opacity:0;transition:.4s ease .3s;
+  }
+  .itin-total.show{opacity:1;}
+  .itin-total b{color:var(--leaf-soft);font-size:16px;}
+  .typing{display:flex;gap:4px;padding:10px 0 6px 4px;}
+  .typing span{width:6px;height:6px;background:rgba(255,255,255,0.5);border-radius:50%;animation:blink 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;}
+  .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.3;}40%{opacity:1;}}
+
+  /* ===== Hidden Gems ===== */
+  .gems-scroll{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .gem-card{
+    border-radius:var(--radius-md);padding:2px;background:linear-gradient(135deg,var(--leaf),var(--sun));
+  }
+  .gem-inner{
+    background:#fff;border-radius:calc(var(--radius-md) - 2px);padding:26px;height:100%;
+    display:flex;flex-direction:column;gap:14px;position:relative;
+  }
+  .gem-diamond{width:34px;height:34px;}
+  .gem-inner h4{font-family:'Sora',sans-serif;font-size:16.5px;color:var(--forest-deep);}
+  .gem-inner p{font-size:13.5px;color:var(--ink-soft);line-height:1.55;}
+  .gem-lock{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--moss);
+    margin-top:auto;
+  }
+  .gem-lock svg{width:14px;height:14px;}
+
+  /* ===== Booking ===== */
+  .booking{
+    background:var(--mist);border-radius:var(--radius-lg);padding:56px;
+    border:1px solid var(--stone);
+  }
+  .booking-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:48px;align-items:start;}
+  .booking-copy .eyebrow{background:rgba(76,122,61,0.12);color:var(--moss);}
+  .booking-copy h2{font-size:30px;color:var(--forest-deep);margin-top:16px;}
+  .booking-copy p{color:var(--ink-soft);margin-top:14px;font-size:15px;line-height:1.6;max-width:380px;}
+  .booking-type{display:flex;gap:8px;margin-top:26px;}
+  .booking-type button{
+    flex:1;padding:12px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;
+    background:#fff;border:1.5px solid var(--stone);color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:.18s;
+  }
+  .booking-type button svg{width:16px;height:16px;}
+  .booking-type button.active{background:var(--forest);border-color:var(--forest);color:#fff;}
+  .booking-perks{margin-top:24px;display:flex;flex-direction:column;gap:12px;}
+  .booking-perks li{list-style:none;display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-soft);}
+  .booking-perks svg{width:16px;height:16px;color:var(--moss);flex-shrink:0;}
+
+  .booking-form-card{
+    background:#fff;border-radius:var(--radius-md);padding:30px;box-shadow:var(--shadow-md);
+  }
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .field{display:flex;flex-direction:column;gap:7px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:12.5px;font-weight:700;color:var(--forest-deep);}
+  .field input,.field select{
+    border:1.5px solid var(--stone);border-radius:var(--radius-sm);padding:12px 14px;
+    font-family:inherit;font-size:14px;color:var(--ink);outline:none;transition:.15s;background:#fff;
+  }
+  .field input:focus,.field select:focus{border-color:var(--moss);box-shadow:0 0 0 3px rgba(76,122,61,0.12);}
+  .field .error-msg{font-size:11.5px;color:#C0392B;min-height:14px;}
+  .field input.invalid{border-color:#C0392B;}
+  .booking-submit{width:100%;margin-top:6px;padding:14px;font-size:15px;}
+  .booking-confirm{
+    display:none;margin-top:20px;padding:18px 20px;border-radius:var(--radius-sm);
+    background:rgba(76,122,61,0.08);border:1px solid rgba(76,122,61,0.25);
+    animation:fadeUp .35s ease;
+  }
+  .booking-confirm.show{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .booking-confirm-head{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--forest-deep);font-size:14.5px;}
+  .booking-confirm-head svg{width:20px;height:20px;color:var(--moss);}
+  .booking-confirm-body{margin-top:10px;font-size:13.5px;color:var(--ink-soft);line-height:1.7;}
+  .booking-confirm-body b{color:var(--ink);}
+.challenge-box{
+
+    display:grid;
+    grid-template-columns:1fr 380px;
+    gap:40px;
+
+}
+
+.challenge-left,
+.challenge-right{
+
+    background:#fff;
+    border-radius:28px;
+    padding:35px;
+    box-shadow:var(--shadow-md);
+
+}
+
+.challenge-left h2{
+
+    margin:18px 0 25px;
+
+}
+
+.challenge-list{
+
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+
+}
+
+.challenge-item{
+
+    display:flex;
+    gap:15px;
+    align-items:flex-start;
+
+}
+
+.challenge-item input{
+
+    width:22px;
+    height:22px;
+    cursor:pointer;
+
+}
+
+.challenge-item p{
+
+    margin-top:4px;
+    color:var(--moss);
+    font-size:14px;
+
+}
+
+.progress{
+
+    margin-top:30px;
+    height:12px;
+    background:#E5E5E5;
+    border-radius:50px;
+    overflow:hidden;
+
+}
+
+.progress-bar{
+
+    width:0%;
+    height:100%;
+    background:var(--leaf);
+    transition:.3s;
+
+}
+
+#progressText{
+
+    margin-top:10px;
+    font-size:14px;
+    color:var(--ink-soft);
+
+}
+
+.challenge-right{
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+}
+
+.spin-circle{
+
+    width:170px;
+    height:170px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--leaf),var(--sun));
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:70px;
+    margin:30px 0;
+
+}
+/* ===========================
+        Lucky Spin
+===========================*/
+
+.wheel-wrapper{
+
+    position:relative;
+    width:280px;
+    height:280px;
+    margin:30px auto;
+
+}
+
+.pointer{
+
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:-8px;
+
+    width:0;
+    height:0;
+
+    border-left:18px solid transparent;
+    border-right:18px solid transparent;
+    border-top:35px solid #E74C3C;
+
+    z-index:10;
+
+}
+
+.wheel{
+
+    width:280px;
+    height:280px;
+
+    border-radius:50%;
+
+    position:relative;
+
+    border:8px solid white;
+
+    box-shadow:var(--shadow-lg);
+
+    transition:transform 4s cubic-bezier(.17,.67,.22,.99);
+
+    background:
+    conic-gradient(
+
+    #F2A93B 0deg 45deg,
+    #8FB93E 45deg 90deg,
+    #4C7A3D 90deg 135deg,
+    #153A2C 135deg 180deg,
+    #F2A93B 180deg 225deg,
+    #8FB93E 225deg 270deg,
+    #4C7A3D 270deg 315deg,
+    #153A2C 315deg 360deg
+
+    );
+
+}
+
+.wheel-center{
+
+    position:absolute;
+
+    width:75px;
+    height:75px;
+
+    background:white;
+
+    border-radius:50%;
+
+    left:50%;
+    top:50%;
+
+    transform:translate(-50%,-50%);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-weight:700;
+
+    color:var(--forest);
+
+    box-shadow:0 0 10px rgba(0,0,0,.15);
+
+}
+
+.reward-text{
+
+    position:absolute;
+
+    width:50%;
+
+    left:50%;
+    top:50%;
+
+    transform-origin:left center;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    color:white;
+
+    padding-left:18px;
+
+}
+
+.spin-count{
+
+    margin-top:20px;
+
+}
+
+#rewardBox{
+
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    color:var(--moss);
+
+}
+  /* ===== Premium ===== */
+  .premium{
+    background:linear-gradient(135deg, var(--forest) 0%, #1E4A38 55%, var(--moss) 100%);
+    border-radius:var(--radius-lg);padding:64px;color:#fff;position:relative;overflow:hidden;
+  }
+  .premium-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:56px;position:relative;z-index:2;}
+  .premium-copy .eyebrow{background:rgba(255,255,255,0.15);color:#fff;}
+  .premium-copy h2{font-size:32px;color:#fff;margin-top:16px;max-width:420px;}
+  .feature-list{margin-top:28px;display:flex;flex-direction:column;gap:16px;}
+  .feature-list li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;list-style:none;}
+  .feature-list svg{width:20px;height:20px;flex-shrink:0;color:var(--sun);}
+  .price-card{
+    background:rgba(255,255,255,0.97);border-radius:var(--radius-md);padding:32px;color:var(--ink);
+    box-shadow:var(--shadow-lg);
+  }
+  .price-toggle{
+    display:flex;background:var(--mist-deep);border-radius:100px;padding:4px;margin-bottom:24px;
+  }
+  .price-toggle button{
+    flex:1;padding:9px;border-radius:100px;font-size:13px;font-weight:700;color:var(--ink-soft);transition:.2s;
+  }
+  .price-toggle button.active{background:var(--forest);color:#fff;}
+  .price-amount{font-family:'Sora',sans-serif;font-size:40px;font-weight:800;color:var(--forest-deep);}
+  .price-amount span{font-size:15px;font-weight:600;color:var(--ink-soft);}
+  .price-note{font-size:12.5px;color:var(--moss);font-weight:700;margin-top:4px;height:16px;}
+/* ===== Doanh nghiệp đăng ký ===== */
+  .biz{
+    background:var(--mist);border-radius:var(--radius-lg);padding:56px;
+    border:1px solid var(--stone);
+  }
+  .biz-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:48px;align-items:start;}
+  .biz-copy .eyebrow{background:rgba(76,122,61,0.12);color:var(--moss);}
+  .biz-copy h2{font-size:30px;color:var(--forest-deep);margin-top:16px;}
+  .biz-copy p{color:var(--ink-soft);margin-top:14px;font-size:15px;line-height:1.6;max-width:380px;}
+  .field textarea{
+    border:1.5px solid var(--stone);border-radius:var(--radius-sm);padding:12px 14px;
+    font-family:inherit;font-size:14px;color:var(--ink);outline:none;transition:.15s;background:#fff;
+    resize:vertical;min-height:80px;
+  }
+  .field textarea:focus{border-color:var(--moss);box-shadow:0 0 0 3px rgba(76,122,61,0.12);}
+  /* ===== Footer ===== */
+  .footer{background:var(--mist-deep);padding:64px 0 28px;margin-top:20px;}
+  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;}
+  .footer-brand p{color:var(--ink-soft);font-size:14px;margin-top:12px;max-width:260px;line-height:1.6;}
+  .footer-col h5{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:16px;font-family:'Sora',sans-serif;}
+  .footer-col a{display:block;font-size:14px;color:var(--ink);padding:6px 0;transition:.15s;}
+  .footer-col a:hover{color:var(--moss);}
+  .footer-bottom{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--stone);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  }
+  .footer-bottom p{font-size:13px;color:var(--ink-soft);}
+  .social{display:flex;gap:10px;}
+  .social a{
+    width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--stone);
+    display:flex;align-items:center;justify-content:center;transition:.2s;
+  }
+  .social a:hover{background:var(--forest);border-color:var(--forest);}
+  .social a:hover svg{stroke:#fff;}
+  .social svg{width:16px;height:16px;stroke:var(--forest);}
+
+  /* ===== Responsive ===== */
+  @media (max-width:980px){
+    .hero-grid, .planner-grid, .premium-grid{grid-template-columns:1fr;}
+    .card-grid{grid-template-columns:repeat(2,1fr);}
+    .gems-scroll{grid-template-columns:1fr 1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+    .nav-links{display:none;}
+    .menu-toggle{display:block;}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 20px;}
+    .hero h1{font-size:32px;}
+    .card-grid{grid-template-columns:1fr 1fr;}
+    .gems-scroll{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+    .planner, .premium{padding:32px 20px;}
+    .section{padding:60px 0;}
+    .nav-cta .btn-ghost{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+  :focus-visible{outline:2.5px solid var(--moss);outline-offset:2px;}
+.scroll-top-btn{
+  position:fixed;right:24px;bottom:96px;z-index:250;
+  width:48px;height:48px;border-radius:50%;
+  background:var(--forest);color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-md);cursor:pointer;
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:.25s ease;
+}
+.scroll-top-btn.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+.scroll-top-btn:hover{background:var(--forest-deep);}
+.points-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--mist-deep);border:1px solid var(--stone);
+  padding:7px 14px;border-radius:100px;font-size:13px;font-weight:700;color:var(--forest-deep);
+  cursor:default;
+}
+.points-badge svg{width:15px;height:15px;color:var(--sun);}
+
+.points-toast{
+  position:fixed;left:24px;bottom:24px;z-index:260;
+  background:var(--forest-deep);color:#fff;padding:12px 18px;border-radius:14px;
+  font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;transform:translateY(12px);transition:.3s ease;pointer-events:none;
+}
+.points-toast.show{opacity:1;transform:translateY(0);}
+.points-toast svg{width:16px;height:16px;color:var(--sun);flex-shrink:0;}
+@media (max-width:640px){ .points-toast{left:16px;right:16px;bottom:16px;} }
+.challenge-wheel{
+  background:var(--mist);border-radius:var(--radius-lg);padding:56px;
+  border:1px solid var(--stone);
+}
+.challenge-grid{display:grid;grid-template-columns:1fr 0.9fr;gap:48px;align-items:center;}
+
+/* Danh sách thử thách */
+.challenge-item{
+  display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--stone);
+  border-radius:var(--radius-md);padding:16px 18px;margin-bottom:14px;transition:.2s;
+}
+.challenge-item.done{border-color:var(--moss);background:rgba(76,122,61,0.06);}
+.challenge-icon{
+  width:40px;height:40px;border-radius:50%;background:var(--mist-deep);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;color:var(--moss);
+}
+.challenge-icon svg{width:20px;height:20px;}
+.challenge-item.done .challenge-icon{background:var(--moss);color:#fff;}
+.challenge-text{flex:1;}
+.challenge-text h4{font-family:'Sora',sans-serif;font-size:14.5px;color:var(--forest-deep);}
+.challenge-text p{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+.challenge-status{font-size:12px;font-weight:700;color:var(--ink-faint);white-space:nowrap;}
+.challenge-item.done .challenge-status{color:var(--moss);}
+
+/* Vòng quay */
+.wheel-col{display:flex;flex-direction:column;align-items:center;gap:18px;}
+.wheel-wrap{position:relative;width:260px;height:260px;}
+.wheel-pointer{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;
+  border-top:22px solid var(--forest-deep);z-index:3;
+}
+.wheel{
+  width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);border:5px solid #fff;
+  transform:rotate(0deg);
+  transition:transform 4s cubic-bezier(0.17,0.85,0.32,1);
+  background:conic-gradient(
+    from 0deg,
+    var(--leaf) 0deg 45deg,
+    var(--forest-deep) 45deg 90deg,
+    var(--sun) 90deg 135deg,
+    var(--forest) 135deg 180deg,
+    var(--leaf-soft) 180deg 225deg,
+    var(--moss) 225deg 270deg,
+    var(--sun) 270deg 315deg,
+    var(--forest-deep) 315deg 360deg
+  );
+}
+.wheel-seg{
+  position:absolute;inset:0;display:flex;justify-content:center;
+  transform-origin:50% 50%;
+}
+.wheel-seg span{
+  margin-top:14px;font-size:11px;font-weight:700;color:#fff;text-align:center;
+  width:70px;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,0.25);
+}
+.wheel-hub{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--shadow-md);
+  display:flex;align-items:center;justify-content:center;font-size:18px;z-index:2;
+}
+.spin-btn{width:220px;}
+.spin-btn:disabled{opacity:.5;cursor:not-allowed;}
+.spin-count{font-size:13.5px;color:var(--ink-soft);font-weight:600;}
+.spin-count b{color:var(--moss);}
+.spin-result{
+  min-height:20px;font-size:14px;font-weight:700;color:var(--forest-deep);
+  opacity:0;transition:.3s;text-align:center;
+}
+.spin-result.show{opacity:1;}
+@media (max-width:980px){ .challenge-grid{grid-template-columns:1fr;} }
+.support-chat-btn{
+  position:fixed;right:24px;bottom:24px;z-index:280;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--forest);color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-lg);cursor:pointer;transition:.2s;
+}
+.support-chat-btn:hover{background:var(--forest-deep);transform:scale(1.05);}
+.support-chat-btn svg{width:24px;height:24px;}
+
+.support-panel{
+  position:fixed;right:24px;bottom:92px;z-index:279;
+  width:320px;max-width:calc(100vw - 32px);
+  background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);
+  border:1px solid var(--stone);overflow:hidden;
+  opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;
+  transition:.22s ease;
+}
+.support-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+
+.support-head{
+  background:var(--forest);color:#fff;padding:16px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.support-head h4{font-family:'Sora',sans-serif;font-size:14.5px;}
+.support-head p{font-size:11.5px;color:rgba(255,255,255,0.7);margin-top:2px;}
+.support-close{background:none;border:none;color:#fff;cursor:pointer;opacity:.8;}
+.support-close:hover{opacity:1;}
+.support-close svg{width:18px;height:18px;}
+
+.support-body{padding:16px 18px;}
+.support-greeting{
+  background:var(--mist-deep);border-radius:14px 14px 14px 4px;
+  padding:10px 14px;font-size:13px;color:var(--ink);line-height:1.5;margin-bottom:14px;
+}
+.support-body .field{margin-bottom:10px;}
+.support-body input, .support-body textarea{
+  width:100%;border:1.5px solid var(--stone);border-radius:var(--radius-sm);
+  padding:10px 12px;font-family:inherit;font-size:13.5px;outline:none;
+}
+.support-body textarea{min-height:70px;resize:vertical;}
+.support-body input:focus, .support-body textarea:focus{border-color:var(--moss);}
+.support-submit{width:100%;padding:11px;font-size:13.5px;}
+.support-success{
+  display:none;text-align:center;font-size:13px;color:var(--moss);font-weight:700;
+  padding:8px 0 2px;
+}
+.support-success.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand"><img src="https://i.ibb.co/LLWsKH2/logo.png" alt="LocalLife"> LocalLife</a>
+    <ul class="nav-links">
+      <li><a href="#places" class="active">Khám phá</a></li>
+      <li><a href="#places">Địa điểm</a></li>
+<li><a href="#booking">Đặt bàn</a></li>
+      <li><a href="#planner">AI Planner</a></li>
+      
+<li><a href="#gems">Hidden Gems</a></li>
+      
+      <li><a href="#business">Doanh nghiệp</a></li>
+      <li><a href="#premium">Premium</a></li>
+    </ul>
+    <div class="nav-cta">
+<div id="pointsBadge" class="points-badge" title="Người mới · 0 điểm">
+  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+  <span id="pointsValue">0</span>
+</div>
+      <a href="#" class="btn btn-ghost btn-sm">Đăng nhập</a>
+      <a href="#planner" class="btn btn-primary btn-sm">Dùng thử AI Planner</a>
+    </div>
+    <button class="menu-toggle" aria-label="Mở menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#153A2C" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span> Nền tảng khám phá địa phương</span>
+      <h1>Khám phá địa điểm địa phương <span class="accent">theo cách thông minh hơn</span></h1>
+      <p class="sub">Mỗi điểm đến, một câu chuyện.</p>
+      <div class="search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B9A8E" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Bạn muốn đi đâu hôm nay?">
+        <button id="searchBtn">Tìm kiếm</button>
+      </div>
+      <p class="search-toast" id="searchToast">Đang tìm địa điểm phù hợp gần bạn…</p>
+          </div>
+
+<!-- ================= FIX SLIDER HERO (INTEGRATED BUTTONS) ================= -->
+<div class="slider-hero-container" style="position: relative; width: 100%; height: 420px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 20px; margin-bottom: 35px;">
+  
+  <!-- LỚP 1: KHUNG ẢNH NỀN CHẠY TỰ ĐỘNG PHÍA SAU -->
+  <div class="slider-wrapper" style="display: flex; width: 300%; height: 100%; animation: bgSlideAnimation 12s infinite ease-in-out;">
+    <div style="width: 33.333%; height: 100%; background: url('https://vcdn1-dulich.vnecdn.net/2022/05/12/Hanoi2-1652338755-3632-1652338809.jpg?w=0&h=0&q=100&dpr=2&fit=crop&s=NxMN93PTvOTnHNryMx3xJw') center/cover no-repeat;"></div>
+    <div style="width: 33.333%; height: 100%; background: url('https://ik.imagekit.io/tvlk/blog/2022/04/kinh-nghiem-du-lich-ha-noi-cover.jpg')center/cover no-repeat;"></div>
+    <div style="width: 33.333%; height: 100%; background: url('https://bcp.cdnchinhphu.vn/Uploaded/duongphuonglien/2016_09_28/ImageHandler.ashx.jpg') center/cover no-repeat;"></div>
+  </div>
+
+  <!-- LỚP 2: LỚP PHỦ MỜ GRADIENT ĐỂ NỔI BẬT CHỮ -->
+  <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(6, 78, 59, 0.95) 0%, rgba(6, 78, 59, 0.7) 40%, rgba(0,0,0,0.1) 100%); z-index: 2; pointer-events: none;"></div>
+  
+  <!-- LỚP 3: NỘI DUNG CHỮ VÀ CÁC NÚT BẤM ĐÃ ĐƯỢC ĐƯA VÀO TRONG -->
+  <div style="position: absolute; top: 50%; left: 40px; transform: translateY(-50%); max-width: 520px; color: white; z-index: 3;">
+    <span style="background: rgba(242, 169, 59, 0.2); color: #f2a93b; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; display: inline-block;">Ứng dụng du lịch bản địa</span>
+    <h2 style="font-size: 32px; margin: 12px 0; font-weight: 700; line-height: 1.3;">Gói gọn Hà Nội <br>trong tầm tay bạn</h2>
+        
+    <!-- KHU VỰC NÚT BẤM ĐỒNG BỘ THEO DESIGN CỦA BẠN -->
+    <div style="display: flex; gap: 12px; align-items: center;">
+      
+      <a href="#planner" style="display: inline-block; background: transparent; color: #ffffff; padding: 11px 24px; border-radius: 30px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid rgba(255,255,255,0.4); transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.borderColor='#ffffff';" onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(255,255,255,0.4)';">Bắt đầu lên lịch trình →</a>
+    </div>
+  </div>
+
+  <!-- HIỆU ỨNG CHUYỂN NỀN TỰ ĐỘNG -->
+  <style>
+    @keyframes bgSlideAnimation {
+      0%, 25% { transform: translateX(0); }
+      33%, 58% { transform: translateX(-33.333%); }
+      66%, 91% { transform: translateX(-66.666%); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</div>
+<!-- ============================================================================================= --></div>
+    </div>
+  </div>
+</header>
+<!-- ===== FEATURED PLACES ===== -->
+<section class="section" id="places">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Nổi bật quanh bạn</span>
+        <h2 style="margin-top:14px;">Địa điểm được yêu thích tuần này</h2>
+      </div>
+      <p>Gợi ý đáng tin cậy cho mọi hành trình.</p>
+
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-filter="all">Tất cả</button>
+      <button class="tab" data-filter="cafe">Quán cà phê</button>
+      <button class="tab" data-filter="food">Nhà hàng</button>
+      <button class="tab" data-filter="travel">Địa điểm du lịch</button>
+      <button class="tab" data-filter="gem">Hidden Gems</button>
+    </div>
+
+    <div class="card-grid" id="cardGrid">
+      <!-- Cafe -->
+      <div class="place-card" data-cat="cafe">
+        <div class="place-img" style="background:linear-gradient(135deg,#F4E3C4,#EAC98A);">
+      <img src="https://scontent.fhan18-1.fna.fbcdn.net/v/t39.30808-6/308427782_2262914583858713_5083184344983982860_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x2048&ctp=s2048x2048&_nc_cat=106&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeFRknSAY3vOz9gGcW__cHcV-XKrqW3_YdX5cqupbf9h1QaG8UDvcIC2oIZ5uE0lVg42v-5NKzgTtvkMKRjjW5rm&_nc_ohc=__jMX1Lg21YQ7kNvwGFZysV&_nc_oc=AdqVXYQSjf0K9Tz2yHLNebz-fvWlu1AQj1fFNHSKWR-7uqc_lP25cVcEE5TnjvHUFTY&_nc_zt=23&_nc_ht=scontent.fhan18-1.fna&_nc_gid=Vp29j7XjziRdG9NWFNY6-A&_nc_ss=7b2a8&oh=00_AQCx2xKfr4-vQqIcn8AK6SDYPCBAInZw70DHtddKDnT6pw&oe=6A4FC4F7">
+</div>
+        <div class="place-body">
+         <div class="place-header">
+    <div class="place-name">
+        Serein Cafe
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          
+          <!-- Thẻ Voucher độc quyền -->
+          <div class="place-voucher" data-vouchers="7">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px; height:13px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            <span>Còn lại <b class="v-count">7</b> voucher giảm 15% trong ngày</span>
+          </div>
+
+          <div class="place-meta">
+            <span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.8</span>
+            <span>· Long Biên · 20km</span>
+          </div>
+          <div class="place-cta">
+            <span class="price">80.000đ</span>
+            <a href="https://skynext.vn/serein-cafe-ha-noi" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+</a>
+          </div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Food -->
+      <div class="place-card" data-cat="food">
+        <div class="place-img" style="background:linear-gradient(135deg,#DCEAD1,#B7D67A);">
+        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAF9HTr2MlrbSKJijtFmfQrb_U9wNfDYjHNg1MoLJYhZ7fSuBh40SHVdd3zidqQ2-VygW1mRUH8zXosINPPo3wmq5digPPPovSCngABH8p68G-27O4kYs02m1wDvjAIyBgi7nF2JLrPXT9QH=s1360-w1360-h1020-rw">
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+        Nhà hàng Tầm Vị
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.7</span><span>· Văn Miếu · 15km</span></div>
+          <div class="place-cta"><span class="price">250.000đ</span><a href="https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/tam-vi" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+
+</a>
+
+</div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Travel -->
+      <div class="place-card" data-cat="travel">
+        <div class="place-img" style="background:linear-gradient(135deg,#E7EFE0,#8FB93E);">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsjapFwYspSu0IKzZoxO6r8NFJjCxbk7lxn-Ircy00tw-aCE7X6m5_FWY&s=10">
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+        Công viên Thiên Đường Bảo Sơn
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.9</span><span>· Hoài Đức · 3km</span></div>
+          <div class="place-cta"><span class="price">400.000đ</span><a href="https://baosonparadise.vn/" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+</a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Gem -->
+      <div class="place-card" data-cat="gem">
+        <div class="place-img" style="background:linear-gradient(135deg,#153A2C,#4C7A3D);">
+          <span class="place-badge"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 21,9 12,22 3,9"/></svg> Gem</span>
+          <img src="https://www.angsana.com/_next/image?url=https%3A%2F%2Fwww.angsana.com%2Fassets%2F2025-05%2FDu%20l%E1%BB%8Bch%20H%C3%A0%20N%E1%BB%99i%2Flang-co-duong-lam-2.jpg&w=1080&q=75">
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+       Làng cổ Đường Lâm
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.9</span><span>· Sơn Tây · 30km</span></div>
+          <div class="place-cta"><span class="price">Miễn phí</span><a href="javascript:void(0);" onclick="showPremiumPopup(event)">Xem chi tiết <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Cafe 2 -->
+      <div class="place-card" data-cat="cafe">
+        <div class="place-img" style="background:linear-gradient(135deg,#F4E3C4,#D9B77A);">
+          <img src="https://scontent.fhan4-1.fna.fbcdn.net/v/t39.30808-6/492196162_1356138159368389_3294450714419895401_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1366&ctp=s960x960&_nc_cat=105&ccb=1-7&_nc_sid=cc71e4&_nc_eui2=AeFYDw_LxaZIDs1Ajd0cCpbWYCkUlWIU24VgKRSVYhTbhW-RAdKytQPdIE7xa95QBZJ7Gi78ApfYYHY8O7SCzNsK&_nc_ohc=P37VdsHez4gQ7kNvwGS8W65&_nc_oc=AdqUrVchD1LUGfiz-7_W2p_jg_LPyy0WRPwWVXfEaou9j9RLaxBB_Qjw5qCvUTUxJdQPJa4b3rYHLKjfTaPrJo10&_nc_zt=23&_nc_ht=scontent.fhan4-1.fna&_nc_gid=KWZ1TH4zOR0WNITvzaOYBQ&_nc_ss=7b2a8&oh=00_AQBiJ7qtH2abYq8jWyqJyWEEHsyMDS_-1Me2HC1T4KC3nw&oe=6A4FC173">
+        </div>
+        <div class="place-body">
+         <div class="place-header">
+    <div class="place-name">
+        Bonjour Cafe
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.8</span><span>· Hồ Tây · 17km</span></div>
+          <div class="place-cta"><span class="price">40.000đ</span><a href="https://toidicafe.vn/place/bonjour-cafe" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+</a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Food 2 -->
+      <div class="place-card" data-cat="food">
+        <div class="place-img" style="background:linear-gradient(135deg,#DCEAD1,#7FA857);">
+          <img src="https://toplist.vn/images/800px/nha-hang-hobby-cong-vien-thien-duong-bao-son-462498.jpg">
+          
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+        Nhà Hàng Hobby
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.6</span><span>· Hoài Đức · 900m</span></div>
+          <div class="place-cta"><span class="price">180.000đ</span><a href="https://baosonpalace.com/nha-hang-hobby" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+</a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Travel 2 -->
+      <div class="place-card" data-cat="travel">
+        <div class="place-img" style="background:linear-gradient(135deg,#EAD9C4,#C99A5C);">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiRhp_6pYtqWH12Uo07UUwaKYkYh6yFR43wUStt164ao86k8D8ZNeBnb5Y&s=10">
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+        Phố đi bộ Hồ Gươm
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.9</span><span>· Hoàn Kiếm · 18km</span></div>
+          <div class="place-cta"><span class="price">Miễn phí</span><a href="https://vinwonders.com/vi/wonderpedia/news/pho-di-bo-ho-guom-ha-noi/" target="_blank">
+  Xem chi tiết 
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; margin-left:4px;">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+</a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+      <!-- Gem 2 -->
+      <div class="place-card" data-cat="gem">
+        <div class="place-img" style="background:linear-gradient(135deg,#153A2C,#8FB93E);">
+          <span class="place-badge"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 21,9 12,22 3,9"/></svg> Gem</span>
+          <img src="https://www.angsana.com/_next/image?url=https%3A%2F%2Fwww.angsana.com%2Fassets%2F2025-05%2FDu%20l%E1%BB%8Bch%20H%C3%A0%20N%E1%BB%99i%2Fviet-phu-thanh-truong-2025.jpg&w=1080&q=75">
+        </div>
+        <div class="place-body">
+          <div class="place-header">
+    <div class="place-name">
+        Việt phủ Thành Chương
+    </div>
+
+    <button class="favorite-btn" title="Yêu thích">
+        ♡
+    </button>
+</div>
+          <div class="place-meta"><span class="rating"><svg viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>4.9</span><span>· Sóc Sơn · 30km</span></div>
+          <div class="place-cta"><span class="price">150.000đ</span><!-- Tìm nút Xem chi tiết của Đường Lâm và sửa thành: -->
+<a href="javascript:void(0);" onclick="showPremiumPopup(event)">Xem chi tiết <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<button class="checkin-btn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+  Check-in tại đây
+</button>
+        </div>
+      </div>
+    </div>
+<div class="view-all">
+ <a href="#places" class="view-all-link">
+            Xem tất cả →
+        </a>
+</div>
+
+  </div>
+</section>
+<section class="section">
+    <div class="wrap">
+
+        <div class="random-place">
+
+            <div>
+                <span class="eyebrow">
+                    <span class="dot"></span>
+                    Gợi ý ngẫu nhiên
+                </span>
+
+                <h2>🎲 Hôm nay đi đâu?</h2>
+
+                <p>Không biết đi đâu? Hãy để LocalLife chọn giúp bạn.</p>
+
+                <button class="btn btn-primary" id="randomPlaceBtn">
+                    Chọn ngẫu nhiên
+                </button>
+            </div>
+
+            <div class="random-result">
+
+    <img id="randomImage">
+
+    <h3 id="randomName"></h3>
+
+    <p id="randomInfo"></p>
+
+</div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- ===== THỬ THÁCH & VÒNG QUAY ===== -->
+<section class="section" id="challenges">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> WEEKLY CHALLENGE</span>
+        <h2 style="margin-top:14px;">Chinh phục thử thách tuần</h2>
+      </div>
+      <p>Hoàn thành mỗi thử thách để nhận ngay 1 lượt quay may mắn miễn phí.</p>
+    </div>
+
+    <div class="challenge-wheel">
+      <div class="challenge-grid">
+        <div class="challenge-list">
+          <div class="challenge-item" id="challenge-planner">
+            <div class="challenge-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div>
+            <div class="challenge-text">
+              <h4>Hỏi AI Planner</h4>
+              <p>Nhập 1 câu hỏi bất kỳ vào AI Planner</p>
+            </div>
+            <div class="challenge-status">Chưa xong</div>
+          </div>
+
+          <div class="challenge-item" id="challenge-favorite">
+            <div class="challenge-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 4 7 4c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 4 0 6.5 4.5 4.5 8.5C19 16.65 12 21 12 21z"/></svg></div>
+            <div class="challenge-text">
+              <h4>Lưu địa điểm yêu thích</h4>
+              <p>Bấm biểu tượng trái tim trên 1 địa điểm bất kỳ</p>
+            </div>
+            <div class="challenge-status">Chưa xong</div>
+          </div>
+
+          <div class="challenge-item" id="challenge-checkin">
+            <div class="challenge-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="challenge-text">
+              <h4>Check-in địa điểm</h4>
+              <p>Check-in tại 1 địa điểm bất kỳ</p>
+            </div>
+            <div class="challenge-status">Chưa xong</div>
+          </div>
+        </div>
+
+        <div class="wheel-col">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+              <div class="wheel-seg" style="transform:rotate(22.5deg)"><span>Voucher 10K</span></div>
+              <div class="wheel-seg" style="transform:rotate(67.5deg)"><span>+20 điểm</span></div>
+              <div class="wheel-seg" style="transform:rotate(112.5deg)"><span>Miễn phí ship</span></div>
+              <div class="wheel-seg" style="transform:rotate(157.5deg)"><span>Chúc may mắn lần sau</span></div>
+              <div class="wheel-seg" style="transform:rotate(202.5deg)"><span>Voucher 30K</span></div>
+              <div class="wheel-seg" style="transform:rotate(247.5deg)"><span>+50 điểm</span></div>
+              <div class="wheel-seg" style="transform:rotate(292.5deg)"><span>Giảm 15%</span></div>
+              <div class="wheel-seg" style="transform:rotate(337.5deg)"><span>Thêm 1 lượt quay</span></div>
+            </div>
+            <div class="wheel-hub">🎁</div>
+          </div>
+          <button id="spinBtn" class="btn btn-primary spin-btn" disabled>Quay ngay</button>
+          <div class="spin-count">Lượt quay còn lại: <b id="spinCount">0</b></div>
+          <div class="spin-result" id="spinResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PREMIUM ===== -->
+<!-- ===== ĐẶT BÀN / ĐẶT PHÒNG ===== -->
+<section class="section" id="booking">
+  <div class="wrap">
+    <div class="booking">
+      <div class="booking-grid">
+        <div class="booking-copy">
+          <span class="eyebrow"><span class="dot"></span> Giữ chỗ trong 30 giây</span>
+          <h2>Đặt bàn hoặc đặt phòng ngay trên LocalLife</h2>
+          <p>Chọn địa điểm bạn thích, giữ chỗ trước - không cần gọi điện, không cần chờ xác nhận qua tin nhắn.</p>
+          <div class="booking-type" role="tablist" aria-label="Loại đặt chỗ">
+            <button type="button" class="active" data-type="table">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h16M6 10v9M18 10v9M2 10l2-5h16l2 5"/></svg>
+              Đặt bàn
+            </button>
+            <button type="button" data-type="room">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/></svg>
+              Đặt phòng
+            </button>
+          </div>
+          <ul class="booking-perks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Xác nhận tức thì qua SMS</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Miễn phí huỷ trước 2 giờ</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Ưu tiên chỗ đẹp cho thành viên Premium</li>
+          </ul>
+        </div>
+
+        <div class="booking-form-card">
+          <form id="bookingForm" name="dat-ban-dat-phong" data-netlify="true" netlify-honeypot="bk-bot-field" novalidate>
+            <input type="hidden" name="form-name" value="dat-ban-dat-phong">
+            <p style="display:none;"><label>Đừng điền vào đây: <input name="bk-bot-field"></label></p>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bkPlace">Địa điểm</label>
+                <select id="bkPlace" name="dia_diem">
+                  <option>Nhà Hàng Tầm Vị</option>
+                  <option>Nhà Hàng Hobby</option>
+                  <option>Bonjour Cafe</option>
+                  <option>Serein Cafe</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bkName">Họ và tên</label>
+                <input type="text" id="bkName" name="ho_ten" placeholder="Nguyễn Văn A" autocomplete="name">
+                <span class="error-msg" id="bkNameErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bkPhone">Số điện thoại</label>
+                <input type="tel" id="bkPhone" name="so_dien_thoai" placeholder="0912 345 678" autocomplete="tel">
+                <span class="error-msg" id="bkPhoneErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="bkDate">Ngày đặt</label>
+                <input type="date" id="bkDate" name="ngay_dat">
+                <span class="error-msg" id="bkDateErr"></span>
+              </div>
+              <div class="field">
+                <label for="bkTime">Giờ đặt</label>
+                <select id="bkTime" name="gio_dat">
+                  <option value="">Chọn giờ</option>
+                  <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
+                  <option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option>
+                </select>
+                <span class="error-msg" id="bkTimeErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bkGuests">Số khách</label>
+                <select id="bkGuests" name="so_khach">
+                  <option>1 người</option><option selected>2 người</option><option>3 người</option>
+                  <option>4 người</option><option>5–8 người</option><option>Trên 8 người</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary booking-submit">Xác nhận đặt chỗ</button>
+          </form>
+
+          <div class="booking-confirm" id="bookingConfirm">
+            <div class="booking-confirm-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              Đã giữ chỗ thành công
+            </div>
+            <div class="booking-confirm-body" id="bookingConfirmBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+            
+<!-- ===== AI PLANNER ===== -->
+<section class="section" id="planner">
+  <div class="wrap">
+    <div class="planner">
+      <div class="planner-grid">
+        <div class="planner-copy">
+          <span class="eyebrow"><span class="dot"></span> AI Planner</span>
+          <h2>Nói ngân sách và tâm trạng - AI lo phần còn lại</h2>
+          <p>Lịch trình cá nhân hóa với những địa điểm phù hợp nhất, dựa trên đánh giá xác thực từ cộng đồng LocalLife.</p>
+        </div>
+        <div class="chat-card">
+          <div id="chatMessages">
+            <div class="chat-hint" id="chatHint">Nhập ngân sách và nơi bạn muốn đi, VD: “500.000đ đi chơi tối nay ở Hoài Đức”</div>
+          </div>
+          <div class="planner-form">
+            <input type="text" id="plannerInput" placeholder="Bạn muốn đi đâu, với ngân sách bao nhiêu?">
+            <button id="sendBtn">Gửi <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <div id="typingIndicator" class="typing" style="display:none;"><span></span><span></span><span></span></div>
+          <div class="itinerary" id="itinerary" style="display:none;">
+            <div class="itin-item" data-time="18:00">
+              <div class="itin-dot"></div>
+              <div class="itin-time">18:00 · CÀ PHÊ</div>
+              <div class="itin-name">Cộng Cà Phê - Splendora</div>
+              <div class="itin-price">40.000đ</div>
+            </div>
+            <div class="itin-item" data-time="19:00">
+              <div class="itin-dot"></div>
+              <div class="itin-time">19:00 · ĂN TỐI</div>
+              <div class="itin-name">Thủy Trại Lương Sơn Quán</div>
+              <div class="itin-price">250.000đ</div>
+            </div>
+            <div class="itin-item" data-time="20:30">
+              <div class="itin-dot"></div>
+              <div class="itin-time">20:30 · CHECK-IN</div>
+              <div class="itin-name">Công Viên Yên Sở</div>
+              <div class="itin-price">Miễn phí</div>
+            </div>
+            <div class="itin-total" id="itinTotal">Tổng chi phí <b>290.000đ</b> &nbsp;·&nbsp;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HIDDEN GEMS ===== -->
+<section class="section" id="gems">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Khám phá như người bản địa</span>
+        <h2 style="margin-top:14px;">Hidden Gems quanh bạn</h2>
+      </div>
+      <p>Bỏ qua những điểm đông đúc, tìm đến những trải nghiệm chân thực.</p>
+    </div>
+    <div class="gems-scroll">
+      <div class="gem-card">
+        <div class="gem-inner">
+          <svg class="gem-diamond" viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 21,9 12,22 3,9"/></svg>
+          <h4>Show diễn thực cảnh "Tinh Hoa Bắc Bộ"</h4>
+          <p> Chương trình biểu diễn nghệ thuật quy mô lớn ngay tại khu du lịch Tuần Châu Hà Nội, tái hiện văn hóa vùng châu thổ sông Hồng đầy mãn nhãn.</p>
+          <span class="gem-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Mở khoá với Premium</span>
+        </div>
+      </div>
+      <div class="gem-card">
+        <div class="gem-inner">
+          <svg class="gem-diamond" viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 21,9 12,22 3,9"/></svg>
+          <h4>Xưởng Gốm Cổ</h4>
+          <p>Bát Tràng — xưởng gốm ba đời, mở cửa cho khách xem nghệ nhân nặn tay.</p>
+          <span class="gem-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Mở khoá với Premium</span>
+        </div>
+      </div>
+      <div class="gem-card">
+        <div class="gem-inner">
+          <svg class="gem-diamond" viewBox="0 0 24 24" fill="#F2A93B"><polygon points="12,2 21,9 12,22 3,9"/></svg>
+          <h4>Thung Lũng Bản Xôi</h4>
+          <p>Thuộc quần thể du lịch Ba Vì, tọa lạc tại Xóm Chóng - xã Yên Bài, thung lũng Bản Xôi được thiên nhiên ưu ái ban tặng vẻ đẹp vừa hoang sơ vừa thơ mộng, như một bức tranh sơn thủy hữu tình giữa núi rừng xanh ngát.</p>
+          <span class="gem-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Mở khoá với Premium</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PREMIUM ===== -->
+<section class="section" id="premium">
+  <div class="wrap">
+    <div class="premium">
+      <div class="premium-grid">
+        <div class="premium-copy">
+          <span class="eyebrow"><span class="dot"></span> LocalLife Premium</span>
+          <h2>Khám phá không giới hạn, không quảng cáo</h2>
+          <ul class="feature-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> AI Planner không giới hạn</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> AI Review Summary</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Toàn bộ Hidden Gems</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Không quảng cáo</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Voucher độc quyền mỗi tháng</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <div class="price-toggle">
+            <button class="active" data-period="monthly">Hàng tháng</button>
+            <button data-period="yearly">Hàng năm <span style="opacity:.7;font-weight:600;">(-16%)</span></button>
+          </div>
+          <div class="price-amount" id="priceAmount">59.000đ <span>/ tháng</span></div>
+          <div class="price-note" id="priceNote"></div>
+          <a href="#" class="btn btn-sun" style="width:100%;margin-top:20px;">Nâng cấp Premium</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===== ĐĂNG KÝ CHO DOANH NGHIỆP ===== -->
+<section class="section" id="business">
+  <div class="wrap">
+    <div class="biz">
+      <div class="biz-grid">
+        <div class="biz-copy">
+          <span class="eyebrow"><span class="dot"></span> Dành cho doanh nghiệp</span>
+          <h2>Đăng ký địa điểm của bạn trên LocalLife</h2>
+          <p>Đưa quán cà phê, nhà hàng hay điểm lưu trú của bạn đến với hàng nghìn người dùng đang tìm kiếm trải nghiệm địa phương mỗi ngày.</p>
+          <ul class="booking-perks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Hiển thị miễn phí trong 30 ngày đầu</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Nhận đặt bàn/đặt phòng trực tiếp qua LocalLife</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Báo cáo AI Review Summary từ khách hàng</li>
+          </ul>
+        </div>
+ 
+        <div class="booking-form-card">
+          <form id="bizForm" name="dang-ky-doanh-nghiep" data-netlify="true" netlify-honeypot="biz-bot-field" novalidate>
+            <input type="hidden" name="form-name" value="dang-ky-doanh-nghiep">
+            <p style="display:none;"><label>Đừng điền vào đây: <input name="biz-bot-field"></label></p>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bizName">Tên doanh nghiệp</label>
+                <input type="text" id="bizName" name="ten_doanh_nghiep" placeholder="Cà Phê LocalLife">
+                <span class="error-msg" id="bizNameErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bizType">Loại hình</label>
+                <select id="bizType" name="loai_hinh">
+                  <option>Quán cà phê</option>
+                  <option>Nhà hàng</option>
+                  <option>Địa điểm du lịch</option>
+                  <option>Lưu trú / Homestay</option>
+                  <option>Khác</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="bizPhone">Số điện thoại</label>
+                <input type="tel" id="bizPhone" name="so_dien_thoai" placeholder="0912 345 678">
+                <span class="error-msg" id="bizPhoneErr"></span>
+              </div>
+              <div class="field">
+                <label for="bizEmail">Email</label>
+                <input type="email" id="bizEmail" name="email" placeholder="dn@doanhnghiep.vn">
+                <span class="error-msg" id="bizEmailErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bizAddress">Địa chỉ</label>
+                <input type="text" id="bizAddress" name="dia_chi" placeholder="Số nhà, đường, xã/phường, tỉnh/thành">
+                <span class="error-msg" id="bizAddressErr"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field full">
+                <label for="bizDesc">Mô tả ngắn</label>
+                <textarea id="bizDesc" name="mo_ta" placeholder="Giới thiệu ngắn về địa điểm của bạn..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary booking-submit">Gửi đăng ký</button>
+          </form>
+ 
+          <div class="booking-confirm" id="bizConfirm">
+            <div class="booking-confirm-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              Đã gửi đăng ký thành công
+            </div>
+            <div class="booking-confirm-body" id="bizConfirmBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<button id="scrollTopBtn" class="scroll-top-btn" aria-label="Lên đầu trang">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+<div id="pointsToast" class="points-toast">
+  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+  <span id="pointsToastText"></span>
+</div>
+<button id="supportChatBtn" class="support-chat-btn" aria-label="Hỗ trợ">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</button>
+
+<div class="support-panel" id="supportPanel">
+  <div class="support-head">
+    <div>
+      <h4>Hỗ trợ LocalLife</h4>
+      <p>Thường phản hồi trong vài giờ</p>
+    </div>
+    <button class="support-close" id="supportCloseBtn" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="support-body">
+    <div class="support-greeting">Xin chào 👋 Bạn cần hỗ trợ gì? Để lại lời nhắn, đội ngũ LocalLife sẽ phản hồi sớm nhất.</div>
+
+    <form id="supportForm" name="ho-tro-nhanh" data-netlify="true" netlify-honeypot="sp-bot-field" novalidate>
+      <input type="hidden" name="form-name" value="ho-tro-nhanh">
+      <p style="display:none;"><label>Đừng điền vào đây: <input name="sp-bot-field"></label></p>
+      <div class="field">
+        <input type="text" id="spContact" name="lien_he" placeholder="Email hoặc số điện thoại">
+      </div>
+      <div class="field">
+        <textarea id="spMessage" name="noi_dung" placeholder="Nội dung cần hỗ trợ..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary support-submit">Gửi lời nhắn</button>
+      <div class="support-success" id="supportSuccess">Đã gửi! Chúng tôi sẽ liên hệ lại sớm.</div>
+    </form>
+  </div>
+</div>
+<!-- ===== FOOTER ===== -->
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="brand"><img src="https://i.ibb.co/LLWsKH2/logo.png" alt="LocalLife"> LocalLife</a>
+        <p>Khám phá địa phương, sống trọn từng trải nghiệm.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Sản phẩm</h5>
+        <a href="#places">Khám phá</a>
+        <a href="#planner">AI Planner</a>
+        <a href="#gems">Hidden Gems</a>
+        <a href="#premium">Premium</a>
+      </div>
+      <div class="footer-col">
+        <h5>Dành cho doanh nghiệp</h5>
+        <a href="#business">Đăng ký địa điểm</a>
+        <a href="#business">Quảng cáo</a>
+        <a href="#business">Đối tác</a>
+      </div>
+      <div class="footer-col">
+        <h5>Công ty</h5>
+        <a href="#">Về chúng tôi</a>
+        <a href="#">Blog</a>
+        <a href="#">Liên hệ: nhom1@locallife.vn</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 LocalLife. Khám phá địa điểm địa phương.</p>
+      <div class="social">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v10.5a3.5 3.5 0 1 1-3.5-3.5M14 3a5 5 0 0 0 5 5"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== Hệ thống điểm thưởng (gamification) =====
+// Lưu ý: điểm chỉ tồn tại trong phiên hiện tại — tải lại trang sẽ về 0.
+let userPoints = 0;
+
+function getTier(points) {
+  if (points >= 150) return 'Chuyên gia địa phương';
+  if (points >= 50) return 'Nhà khám phá';
+  return 'Người mới';
+}
+
+function renderPoints() {
+  const badge = document.getElementById('pointsBadge');
+  const valueEl = document.getElementById('pointsValue');
+  if (valueEl) valueEl.textContent = userPoints;
+  if (badge) badge.title = `${getTier(userPoints)} · ${userPoints} điểm`;
+}
+
+function addPoints(amount, reason) {
+  userPoints += amount;
+  renderPoints();
+
+  const toast = document.getElementById('pointsToast');
+  const toastText = document.getElementById('pointsToastText');
+  if (toast && toastText) {
+    toastText.textContent = `+${amount} điểm — ${reason}`;
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+}
+
+renderPoints(); // hiện điểm ban đầu (0) ngay khi tải trang
+// Xử lý sự kiện bấm "Xem chi tiết" - Phiên bản KHÓA CỨNG VỊ TRÍ
+  const detailLinks = document.querySelectorAll('.place-cta a');
+  const premiumToast = document.getElementById('premiumToast');
+
+  if (detailLinks.length > 0 && premiumToast) {
+    detailLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        // Tìm thẻ cha .place-card gần nhất
+        const parentCard = this.closest('.place-card');
+        if (!parentCard) return;
+
+        // Kiểm tra huy hiệu Gem (qua class hoặc nội dung chữ)
+        const badgeElement = parentCard.querySelector('.place-badge, [class*="badge"]');
+        const hasGemText = parentCard.innerHTML.includes('Gem');
+
+        if (badgeElement || hasGemText) {
+          // CHẶN TUYỆT ĐỐI: Ngăn nhảy lên đầu trang và chặn các script khác can thiệp
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          
+          console.log("Đã khóa vị trí. Đang mở bong bóng Premium...");
+          
+          // Hiện bong bóng bằng cách ép style trực tiếp
+          premiumToast.style.bottom = "30px";
+          premiumToast.style.opacity = "1";
+          premiumToast.style.pointerEvents = "auto";
+
+          // Tự động ẩn đi sau 4 giây
+          setTimeout(() => {
+            premiumToast.style.bottom = "-100px";
+            premiumToast.style.opacity = "0";
+            premiumToast.style.pointerEvents = "none";
+          }, 4000);
+        }
+      });
+    });
+  }
+  // Mobile menu (simple slide toggle via alert-free approach)
+  const menuToggle = document.querySelector('.menu-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  menuToggle?.addEventListener('click', () => {
+    const isOpen = navLinks.style.display === 'flex';
+    navLinks.style.cssText = isOpen ? '' : 'display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:#fff;padding:12px 20px;box-shadow:0 12px 24px rgba(0,0,0,0.08);';
+  });
+
+  // Search bar interaction
+  const searchBtn = document.getElementById('searchBtn');
+  const searchToast = document.getElementById('searchToast');
+  searchBtn?.addEventListener('click', () => {
+    searchToast.classList.add('show');
+    setTimeout(() => document.getElementById('places').scrollIntoView({behavior:'smooth'}), 550);
+    setTimeout(() => searchToast.classList.remove('show'), 3000);
+  });
+
+  // Filter tabs
+  const tabs = document.querySelectorAll('.tab');
+  const cards = document.querySelectorAll('.place-card');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.cat === filter;
+        card.classList.toggle('hidden-card', !match);
+      });
+    });
+  });
+
+  // AI Planner reveal
+  const sendBtn = document.getElementById('sendBtn');
+  const plannerInput = document.getElementById('plannerInput');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatHint = document.getElementById('chatHint');
+  const typingIndicator = document.getElementById('typingIndicator');
+  const itinerary = document.getElementById('itinerary');
+  const itinItems = document.querySelectorAll('.itin-item');
+  const itinTotal = document.getElementById('itinTotal');
+  let plannerBusy = false;
+
+  function runPlanner() {
+addPoints(10, 'Dùng AI Planner');
+    const query = plannerInput.value.trim();
+    if (!query || plannerBusy) return;
+    plannerBusy = true;
+markChallengeDone('planner');
+    chatHint?.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-msg user';
+    bubble.textContent = query;
+    chatMessages.appendChild(bubble);
+    plannerInput.value = '';
+
+    itinerary.style.display = 'none';
+    itinItems.forEach(i => i.classList.remove('show'));
+    itinTotal.classList.remove('show');
+    typingIndicator.style.display = 'flex';
+
+    // NOTE: lịch trình bên dưới hiện là dữ liệu mẫu cố định, chưa phải AI thật —
+    // sẽ được nối với Netlify Function gọi Claude thật ở bước sau.
+    setTimeout(() => {
+      typingIndicator.style.display = 'none';
+      itinerary.style.display = 'block';
+      itinItems.forEach((item, idx) => {
+        setTimeout(() => item.classList.add('show'), idx * 260);
+      });
+      setTimeout(() => {
+        itinTotal.classList.add('show');
+        plannerBusy = false;
+      }, itinItems.length * 260 + 200);
+    }, 900);
+  }
+
+  sendBtn?.addEventListener('click', runPlanner);
+  plannerInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runPlanner();
+  });
+
+  // Set min bookable date to today
+  const bkDateInput = document.getElementById('bkDate');
+  if (bkDateInput) bkDateInput.min = new Date().toISOString().split('T')[0];
+
+  // Booking type toggle (đặt bàn vs đặt phòng)
+  const bookingTypeBtns = document.querySelectorAll('.booking-type button');
+  const bkPlace = document.getElementById('bkPlace');
+  const placeOptions = {
+    table: ['Nhà hàng Tầm Vị','Nhà Hàng Hobby','Bonjour Cafe','Serein Cafe'],
+    room: ['Rik Homestay','Bamboo Homestay Old Quarter','Niah Cozy Home - Train Street']
+  };
+  const submitLabel = document.querySelector('.booking-submit');
+  bookingTypeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      bookingTypeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const type = btn.dataset.type;
+      bkPlace.innerHTML = placeOptions[type].map(p => `<option>${p}</option>`).join('');
+      submitLabel.textContent = type === 'room' ? 'Xác nhận đặt phòng' : 'Xác nhận đặt chỗ';
+    });
+  });
+
+  // Booking form validation + submit
+  const bookingForm = document.getElementById('bookingForm');
+  const bookingConfirm = document.getElementById('bookingConfirm');
+  const bookingConfirmBody = document.getElementById('bookingConfirmBody');
+
+  function setError(inputId, errId, message){
+    document.getElementById(inputId).classList.toggle('invalid', !!message);
+    document.getElementById(errId).textContent = message || '';
+  }
+
+  // Shared helper: submit a form's data to Netlify Forms via AJAX (no page reload).
+  // Works once the site is deployed on Netlify (Netlify intercepts POSTs whose
+  // form-name matches a form it detected in the deployed HTML at build time).
+  // On any other host (or when opened as a local file), this fetch will simply
+  // fail silently — the UI still shows its local confirmation either way.
+  function submitToNetlify(formName, fields) {
+    const body = new URLSearchParams({ 'form-name': formName, ...fields }).toString();
+    return fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    }).then(res => res.ok).catch(() => false);
+  }
+
+  bookingForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    bookingConfirm.classList.remove('show');
+    let valid = true;
+
+    const name = document.getElementById('bkName').value.trim();
+    if (name.length < 2) { setError('bkName','bkNameErr','Vui lòng nhập họ tên đầy đủ.'); valid = false; }
+    else setError('bkName','bkNameErr','');
+
+    const phone = document.getElementById('bkPhone').value.trim();
+    const phoneRe = /^(0|\+84)[0-9]{9,10}$/.test(phone.replace(/\s/g,''));
+    if (!phoneRe) { setError('bkPhone','bkPhoneErr','Số điện thoại không hợp lệ (VD: 0912345678).'); valid = false; }
+    else setError('bkPhone','bkPhoneErr','');
+
+    const dateVal = document.getElementById('bkDate').value;
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (!dateVal || new Date(dateVal) < today) { setError('bkDate','bkDateErr','Chọn ngày từ hôm nay trở đi.'); valid = false; }
+    else setError('bkDate','bkDateErr','');
+
+    const timeVal = document.getElementById('bkTime').value;
+    if (!timeVal) { setError('bkTime','bkTimeErr','Vui lòng chọn giờ.'); valid = false; }
+    else setError('bkTime','bkTimeErr','');
+
+    if (!valid) return;
+
+    const place = bkPlace.value;
+    const guests = document.getElementById('bkGuests').value;
+    const dateDisplay = new Date(dateVal).toLocaleDateString('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' });
+
+    const submitBtn = bookingForm.querySelector('button[type="submit"]');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Đang gửi...';
+    submitBtn.disabled = true;
+
+    await submitToNetlify('dat-ban-dat-phong', {
+      dia_diem: place, ho_ten: name, so_dien_thoai: phone,
+      ngay_dat: dateVal, gio_dat: timeVal, so_khach: guests
+    });
+
+    submitBtn.textContent = originalLabel;
+    submitBtn.disabled = false;
+
+    bookingConfirmBody.innerHTML =
+      `<b>${name}</b> · ${phone}<br>` +
+      `${place}<br>` +
+      `${dateDisplay} lúc <b>${timeVal}</b> · ${guests}`;
+    bookingConfirm.classList.add('show');
+addPoints(50, 'Đặt bàn/Đặt phòng thành công');
+    bookingForm.reset();
+    document.getElementById('bkGuests').value = '2 người';
+  });
+
+// Business registration form validation + submit
+  const bizForm = document.getElementById('bizForm');
+  const bizConfirm = document.getElementById('bizConfirm');
+  const bizConfirmBody = document.getElementById('bizConfirmBody');
+ 
+  bizForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    bizConfirm.classList.remove('show');
+    let valid = true;
+ 
+    const name = document.getElementById('bizName').value.trim();
+    if (name.length < 2) { setError('bizName','bizNameErr','Vui lòng nhập tên doanh nghiệp.'); valid = false; }
+    else setError('bizName','bizNameErr','');
+ 
+    const phone = document.getElementById('bizPhone').value.trim();
+    const phoneOk = /^(0|\+84)[0-9]{9,10}$/.test(phone.replace(/\s/g,''));
+    if (!phoneOk) { setError('bizPhone','bizPhoneErr','Số điện thoại không hợp lệ.'); valid = false; }
+    else setError('bizPhone','bizPhoneErr','');
+ 
+    const email = document.getElementById('bizEmail').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!emailOk) { setError('bizEmail','bizEmailErr','Email không hợp lệ.'); valid = false; }
+    else setError('bizEmail','bizEmailErr','');
+ 
+    const address = document.getElementById('bizAddress').value.trim();
+    if (address.length < 5) { setError('bizAddress','bizAddressErr','Vui lòng nhập địa chỉ đầy đủ.'); valid = false; }
+    else setError('bizAddress','bizAddressErr','');
+ 
+    if (!valid) return;
+ 
+    const type = document.getElementById('bizType').value;
+    const desc = document.getElementById('bizDesc').value.trim();
+
+    const submitBtn = bizForm.querySelector('button[type="submit"]');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Đang gửi...';
+    submitBtn.disabled = true;
+
+    await submitToNetlify('dang-ky-doanh-nghiep', {
+      ten_doanh_nghiep: name, loai_hinh: type, so_dien_thoai: phone,
+      email: email, dia_chi: address, mo_ta: desc
+    });
+
+    submitBtn.textContent = originalLabel;
+    submitBtn.disabled = false;
+ 
+    bizConfirmBody.innerHTML =
+      `<b>${name}</b> · ${type}<br>` +
+      `${phone} · ${email}<br>` +
+      `${address}`;
+    bizConfirm.classList.add('show');
+    bizForm.reset();
+  });
+ 
+  // Premium pricing toggle
+  const periodBtns = document.querySelectorAll('.price-toggle button');
+  const priceAmount = document.getElementById('priceAmount');
+  const priceNote = document.getElementById('priceNote');
+  periodBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      periodBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.period === 'yearly') {
+        priceAmount.innerHTML = '49.000đ <span>/ tháng</span>';
+        priceNote.textContent = 'Thanh toán 589.000đ / năm · tiết kiệm 120.000đ';
+      } else {
+        priceAmount.innerHTML = '59.000đ <span>/ tháng</span>';
+        priceNote.textContent = '';
+      }
+    });
+  });
+// Hiệu ứng FOMO: Tự động giảm số lượng Voucher ngẫu nhiên
+  const voucherElements = document.querySelectorAll('.place-voucher');
+  
+  if (voucherElements.length > 0) {
+    setInterval(() => {
+      // Chọn ngẫu nhiên một địa điểm đang hiển thị trên màn hình
+      const randomIndex = Math.floor(Math.random() * voucherElements.length);
+      const targetVoucher = voucherElements[randomIndex];
+      
+      let currentCount = parseInt(targetVoucher.getAttribute('data-vouchers')) || 0;
+      
+      // Chỉ giảm nếu số voucher còn lớn hơn 1
+      if (currentCount > 1) {
+        currentCount--;
+        targetVoucher.setAttribute('data-vouchers', currentCount);
+        
+        const countText = targetVoucher.querySelector('.v-count');
+        if (countText) {
+          countText.textContent = currentCount;
+          
+          // Thêm hiệu ứng nháy nhẹ khi số lượng thay đổi
+          countText.classList.add('pulse-change');
+          setTimeout(() => countText.classList.remove('pulse-change'), 400);
+        }
+      }
+    }, 7000); // Cứ mỗi 7 giây sẽ có một quán ngẫu nhiên bị giảm voucher
+  }
+</script>
+<div id="premiumToast" class="premium-toast">
+  <div class="toast-content">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:28px; height:28px; color:#f2a93b; flex-shrink:0;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14a1 1 0 0 1 1 1v1H4v-1a1 1 0 0 1 1-1z"/></svg>
+    <div class="toast-text">
+      <h4 style="margin:0 0 2px 0; font-size:14px; font-weight:600; color:#f2a93b;">Tính năng Premium ✨</h4>
+      <p style="margin:0; font-size:12px; color:#cbd5e1; line-height:1.4;">Vui lòng nâng cấp tài khoản để xem toàn bộ lịch trình chi tiết và nhận chỉ đường.</p>
+    </div>
+  </div>
+</div>
+<!-- ĐOẠN CODE ĐỘC LẬP TỰ SINH BONG BÓNG PREMIUM -->
+<style>
+  /* Định dạng trực tiếp lớp thông báo chống đè CSS */
+  .custom-premium-alert {
+    position: fixed !important;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b !important;
+    color: #ffffff !important;
+    padding: 14px 20px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+    z-index: 9999999 !important; /* Đẩy lên cao nhất */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    max-width: 360px !important;
+    width: calc(100% - 40px) !important;
+    border-left: 5px solid #f2a93b !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .custom-premium-alert.active {
+    bottom: 30px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+.checkin-btn{
+  margin-top:10px;width:100%;padding:9px;border-radius:100px;
+  border:1.5px solid var(--stone);background:#fff;color:var(--ink-soft);
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:.18s;
+}
+.checkin-btn svg{width:14px;height:14px;}
+.checkin-btn:hover{border-color:var(--moss);color:var(--forest);}
+.checkin-btn.checked-in{
+  background:rgba(76,122,61,0.1);border-color:var(--moss);color:var(--moss);
+  cursor:default;
+}
+
+</style>
+<script>
+   function showPremiumPopup(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+   let alertBox = document.getElementById('luckyPremiumAlert');
+    if (!alertBox) {
+      alertBox = document.createElement('div');
+      alertBox.id = 'luckyPremiumAlert';
+      alertBox.className = 'custom-premium-alert';
+      
+      // Chèn nội dung giao diện vào trong bong bóng
+      alertBox.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f2a93b" stroke-width="2.5" style="width:28px; height:28px; flex-shrink:0;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14a1 1 0 0 1 1 1v1H4v-1a1 1 0 0 1 1-1z"/></svg>
+        <div style="display:flex; flex-direction:column;">
+          <span style="font-size:14px; font-weight:600; color:#f2a93b; margin-bottom:2px;">Tính năng Premium ✨</span>
+          <span style="font-size:12px; color:#cbd5e1; line-height:1.4;">Vui lòng nâng cấp tài khoản để mở khóa toàn bộ lịch trình chi tiết.</span>
+        </div>
+      `;
+      document.body.appendChild(alertBox);
+    }
+
+    // 2. Kích hoạt hiệu ứng trượt lên bằng cách thêm class .active sau 10 mili giây
+    setTimeout(() => {
+      alertBox.classList.add('active');
+    }, 10);
+
+    // 3. Tự động biến mất sau 3.5 giây
+    setTimeout(() => {
+      alertBox.classList.remove('active');
+    }, 6000);
+  }
+// Nút cuộn lên đầu — hiện khi cuộn qua khỏi phần header/hero
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+const heroEl = document.querySelector('.hero');
+
+if (scrollTopBtn && heroEl) {
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('show', window.scrollY > heroEl.offsetHeight - 80);
+  }, { passive: true });
+
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+// ===== Check-in tại địa điểm =====
+const checkedInPlaces = new Set();
+
+document.getElementById('cardGrid')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.checkin-btn');
+  if (!btn || btn.classList.contains('checked-in')) return;
+
+  const card = btn.closest('.place-card');
+  const placeName = card?.querySelector('.place-name')?.textContent.trim() || 'địa điểm này';
+
+  if (checkedInPlaces.has(placeName)) return;
+  checkedInPlaces.add(placeName);
+
+  btn.classList.add('checked-in');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg> Đã check-in';
+markChallengeDone('checkin');
+  addPoints(15, `Check-in tại ${placeName}`);
+markChallengeDone('checkin');
+});
+
+</script>
+<script>
+
+const favorites = document.querySelectorAll(".favorite-btn");
+
+favorites.forEach(btn=>{
+
+    btn.addEventListener("click",function(){
+
+        this.classList.toggle("active");
+
+        if(this.classList.contains("active")){
+
+            this.innerHTML="❤";
+
+        }
+ if (this.classList.contains('active')) {
+        addPoints(10, 'Đã thêm địa điểm vào yêu thích');
+    }else{
+
+            this.innerHTML="♡";
+
+        }
+ markChallengeDone('favorite')
+
+    });
+
+});
+// ===== Theo dõi thử thách hàng tuần =====
+const challengesDone = { planner: false, favorite: false, checkin: false };
+let spinsAvailable = 0;
+
+function markChallengeDone(id) {
+  if (challengesDone[id]) return; // đã làm rồi thì thôi, không cộng thêm lần 2
+  challengesDone[id] = true;
+
+  const item = document.getElementById(`challenge-${id}`);
+  if (item) {
+    item.classList.add('done');
+    item.querySelector('.challenge-status').textContent = 'Hoàn thành ✓';
+  }
+
+  spinsAvailable += 1;
+  updateSpinUI();
+  showToast(`🎡 +1 lượt quay — Hoàn thành thử thách!`);
+}
+
+function updateSpinUI() {
+  document.getElementById('spinCount').textContent = spinsAvailable;
+  document.getElementById('spinBtn').disabled = spinsAvailable <= 0;
+}
+
+// Toast dùng chung (tái sử dụng khối #pointsToast đã có sẵn từ hệ thống điểm)
+function showToast(message) {
+  const toast = document.getElementById('pointsToast');
+  const toastText = document.getElementById('pointsToastText');
+  if (!toast || !toastText) return;
+  toastText.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===== Vòng quay may mắn =====
+const wheelPrizes = [
+  { label: 'Voucher 10K', points: 0 },
+  { label: '+20 điểm', points: 20 },
+  { label: 'Miễn phí ship', points: 0 },
+  { label: 'Chúc may mắn lần sau', points: 0 },
+  { label: 'Voucher 30K', points: 0 },
+  { label: '+50 điểm', points: 50 },
+  { label: 'Giảm 15%', points: 0 },
+  { label: 'Thêm 1 lượt quay', points: 0, extraSpin: true },
+];
+const segAngle = 360 / wheelPrizes.length;
+let wheelRotation = 0;
+let spinning = false;
+
+document.getElementById('spinBtn')?.addEventListener('click', () => {
+  if (spinning || spinsAvailable <= 0) return;
+  spinning = true;
+  spinsAvailable -= 1;
+  updateSpinUI();
+  document.getElementById('spinResult').classList.remove('show');
+
+  const targetIndex = Math.floor(Math.random() * wheelPrizes.length);
+  const targetCenter = targetIndex * segAngle + segAngle / 2;
+  const neededAngle = (360 - targetCenter) % 360;
+  const fullSpins = 4 + Math.floor(Math.random() * 3);   const currentMod = ((wheelRotation % 360) + 360) % 360;
+  const delta = ((neededAngle - currentMod) + 360) % 360;
+
+  wheelRotation += fullSpins * 360 + delta;
+  document.getElementById('wheel').style.transform = `rotate(${wheelRotation}deg)`;
+
+  setTimeout(() => {
+    const prize = wheelPrizes[targetIndex];
+    const resultEl = document.getElementById('spinResult');
+    resultEl.textContent = `🎉 Bạn nhận được: ${prize.label}`;
+    resultEl.classList.add('show');
+
+    if (prize.points > 0) addPoints(prize.points, `Quay thưởng: ${prize.label}`);
+    if (prize.extraSpin) { spinsAvailable += 1; updateSpinUI(); }
+
+    spinning = false;
+  }, 4100);});
+
+updateSpinUI(); // khởi tạo hiển thị ban đầu (0 lượt, nút khoá)
+
+const randomBtn = document.getElementById("randomPlaceBtn");
+
+randomBtn.addEventListener("click", function(){
+
+    const places = document.querySelectorAll("#cardGrid .place-card");
+
+    let count = 0;
+
+    const spin = setInterval(function(){
+
+        const randomIndex = Math.floor(Math.random()*places.length);
+
+        const place = places[randomIndex];
+
+        const img = place.querySelector(".place-img img");
+
+        randomImage.src = img.src;
+
+        randomName.textContent =
+            place.querySelector(".place-name").textContent;
+
+        randomInfo.textContent =
+            place.querySelector(".place-meta").textContent;
+
+        count++;
+
+        if(count>=20){
+
+            clearInterval(spin);
+
+        }
+
+    },40);
+});
+// ===== Chat hỗ trợ nổi góc màn hình (event delegation — không phụ thuộc vị trí dán code) =====
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('supportPanel');
+  if (!panel) return;
+
+  if (e.target.closest('#supportChatBtn')) {
+    panel.classList.toggle('open');
+  } else if (e.target.closest('#supportCloseBtn')) {
+    panel.classList.remove('open');
+  }
+});
+
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'supportForm') return;
+  e.preventDefault();
+
+  const form = e.target;
+  const message = document.getElementById('spMessage').value.trim();
+  if (!message) return;
+
+  const contact = document.getElementById('spContact').value.trim();
+  const submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.textContent = 'Đang gửi...';
+  submitBtn.disabled = true;
+
+  await submitToNetlify('ho-tro-nhanh', { lien_he: contact, noi_dung: message });
+
+  submitBtn.textContent = 'Gửi lời nhắn';
+  submitBtn.disabled = false;
+  form.reset();
+
+  const successEl = document.getElementById('supportSuccess');
+  successEl.classList.add('show');
+  setTimeout(() => successEl.classList.remove('show'), 3500);
+});</script>
+</body>
+</html>
