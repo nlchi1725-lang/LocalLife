@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 .premium-toast {
-  position: fixed !important; /* Thêm !important để ép trình duyệt luôn cố định theo màn hình */
+  position: fixed !important; 
   bottom: -100px;
   left: 50%;
   transform: translateX(-50%);
@@ -19,7 +19,7 @@
   padding: 12px 20px;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-  z-index: 999999; /* Đẩy lên lớp cao nhất để tránh bị che khuất */
+  z-index: 999999;
   transition: bottom 0.4s ease, opacity 0.4s ease;
   max-width: 380px;
   width: calc(100% - 40px);
@@ -29,7 +29,7 @@
 }
 
 .premium-toast.show {
-  bottom: 30px; /* Đẩy lên khi kích hoạt */
+  bottom: 30px;
   opacity: 1;
   pointer-events: auto;
 }
@@ -43,7 +43,7 @@
 .crown-icon {
   width: 28px;
   height: 28px;
-  color: #f2a93b; /* Icon màu vàng gold */
+  color: #f2a93b; 
   flex-shrink: 0;
 }
 
@@ -456,8 +456,8 @@ margin-bottom: 2px;
   justify-content: space-between;
   align-items: center;
   padding-top: 10px;
-  border-top: 1px solid #eee; /* Nếu layout cũ của bạn có đường kẻ */
-  margin-top: auto; /* Đòn quyết định: Luôn đẩy phần giá xuống sát đáy card */
+  border-top: 1px solid #eee; 
+  margin-top: auto;
 }
   .place-cta .price{font-weight:700;color:var(--moss);font-size:13.5px;}
   .place-cta a{font-size:13px;font-weight:700;color:var(--forest);display:flex;align-items:center;gap:4px;}
@@ -1120,7 +1120,7 @@ margin-bottom: 2px;
     <span style="background: rgba(242, 169, 59, 0.2); color: #f2a93b; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; display: inline-block;">Ứng dụng du lịch bản địa</span>
     <h2 style="font-size: 32px; margin: 12px 0; font-weight: 700; line-height: 1.3;">Gói gọn Hà Nội <br>trong tầm tay bạn</h2>
         
-    <!-- KHU VỰC NÚT BẤM ĐỒNG BỘ THEO DESIGN CỦA BẠN -->
+  
     <div style="display: flex; gap: 12px; align-items: center;">
       
       <a href="#planner" style="display: inline-block; background: transparent; color: #ffffff; padding: 11px 24px; border-radius: 30px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid rgba(255,255,255,0.4); transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.borderColor='#ffffff';" onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(255,255,255,0.4)';">Bắt đầu lên lịch trình →</a>
@@ -1876,7 +1876,7 @@ margin-bottom: 2px;
 
 <script>
 // ===== Hệ thống điểm thưởng (gamification) =====
-// Lưu ý: điểm chỉ tồn tại trong phiên hiện tại — tải lại trang sẽ về 0.
+
 let userPoints = 0;
 
 function getTier(points) {
@@ -1906,36 +1906,35 @@ function addPoints(amount, reason) {
   }
 }
 
-renderPoints(); // hiện điểm ban đầu (0) ngay khi tải trang
-// Xử lý sự kiện bấm "Xem chi tiết" - Phiên bản KHÓA CỨNG VỊ TRÍ
+renderPoints(); 
+
   const detailLinks = document.querySelectorAll('.place-cta a');
   const premiumToast = document.getElementById('premiumToast');
 
   if (detailLinks.length > 0 && premiumToast) {
     detailLinks.forEach(link => {
       link.addEventListener('click', function(e) {
-        // Tìm thẻ cha .place-card gần nhất
+        
         const parentCard = this.closest('.place-card');
         if (!parentCard) return;
 
-        // Kiểm tra huy hiệu Gem (qua class hoặc nội dung chữ)
+      
         const badgeElement = parentCard.querySelector('.place-badge, [class*="badge"]');
         const hasGemText = parentCard.innerHTML.includes('Gem');
 
         if (badgeElement || hasGemText) {
-          // CHẶN TUYỆT ĐỐI: Ngăn nhảy lên đầu trang và chặn các script khác can thiệp
+          
           e.preventDefault();
           e.stopPropagation();
           if (e.stopImmediatePropagation) e.stopImmediatePropagation();
           
           console.log("Đã khóa vị trí. Đang mở bong bóng Premium...");
-          
-          // Hiện bong bóng bằng cách ép style trực tiếp
+        
           premiumToast.style.bottom = "30px";
           premiumToast.style.opacity = "1";
           premiumToast.style.pointerEvents = "auto";
 
-          // Tự động ẩn đi sau 4 giây
+         
           setTimeout(() => {
             premiumToast.style.bottom = "-100px";
             premiumToast.style.opacity = "0";
@@ -2195,18 +2194,18 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
       }
     });
   });
-// Hiệu ứng FOMO: Tự động giảm số lượng Voucher ngẫu nhiên
+
   const voucherElements = document.querySelectorAll('.place-voucher');
   
   if (voucherElements.length > 0) {
     setInterval(() => {
-      // Chọn ngẫu nhiên một địa điểm đang hiển thị trên màn hình
+    
       const randomIndex = Math.floor(Math.random() * voucherElements.length);
       const targetVoucher = voucherElements[randomIndex];
       
       let currentCount = parseInt(targetVoucher.getAttribute('data-vouchers')) || 0;
       
-      // Chỉ giảm nếu số voucher còn lớn hơn 1
+   
       if (currentCount > 1) {
         currentCount--;
         targetVoucher.setAttribute('data-vouchers', currentCount);
@@ -2215,12 +2214,12 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
         if (countText) {
           countText.textContent = currentCount;
           
-          // Thêm hiệu ứng nháy nhẹ khi số lượng thay đổi
+      
           countText.classList.add('pulse-change');
           setTimeout(() => countText.classList.remove('pulse-change'), 400);
         }
       }
-    }, 7000); // Cứ mỗi 7 giây sẽ có một quán ngẫu nhiên bị giảm voucher
+    }, 5000);
   }
 </script>
 <div id="premiumToast" class="premium-toast">
@@ -2232,9 +2231,9 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
     </div>
   </div>
 </div>
-<!-- ĐOẠN CODE ĐỘC LẬP TỰ SINH BONG BÓNG PREMIUM -->
+
 <style>
-  /* Định dạng trực tiếp lớp thông báo chống đè CSS */
+  
   .custom-premium-alert {
     position: fixed !important;
     bottom: -100px;
@@ -2288,7 +2287,7 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
       alertBox.id = 'luckyPremiumAlert';
       alertBox.className = 'custom-premium-alert';
       
-      // Chèn nội dung giao diện vào trong bong bóng
+   
       alertBox.innerHTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="#f2a93b" stroke-width="2.5" style="width:28px; height:28px; flex-shrink:0;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14a1 1 0 0 1 1 1v1H4v-1a1 1 0 0 1 1-1z"/></svg>
         <div style="display:flex; flex-direction:column;">
@@ -2299,7 +2298,7 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
       document.body.appendChild(alertBox);
     }
 
-    // 2. Kích hoạt hiệu ứng trượt lên bằng cách thêm class .active sau 10 mili giây
+   
     setTimeout(() => {
       alertBox.classList.add('active');
     }, 10);
@@ -2309,7 +2308,7 @@ addPoints(50, 'Đặt bàn/Đặt phòng thành công');
       alertBox.classList.remove('active');
     }, 6000);
   }
-// Nút cuộn lên đầu — hiện khi cuộn qua khỏi phần header/hero
+
 const scrollTopBtn = document.getElementById('scrollTopBtn');
 const heroEl = document.querySelector('.hero');
 
@@ -2375,7 +2374,7 @@ const challengesDone = { planner: false, favorite: false, checkin: false };
 let spinsAvailable = 0;
 
 function markChallengeDone(id) {
-  if (challengesDone[id]) return; // đã làm rồi thì thôi, không cộng thêm lần 2
+  if (challengesDone[id]) return; 
   challengesDone[id] = true;
 
   const item = document.getElementById(`challenge-${id}`);
@@ -2394,7 +2393,7 @@ function updateSpinUI() {
   document.getElementById('spinBtn').disabled = spinsAvailable <= 0;
 }
 
-// Toast dùng chung (tái sử dụng khối #pointsToast đã có sẵn từ hệ thống điểm)
+
 function showToast(message) {
   const toast = document.getElementById('pointsToast');
   const toastText = document.getElementById('pointsToastText');
@@ -2448,7 +2447,7 @@ document.getElementById('spinBtn')?.addEventListener('click', () => {
     spinning = false;
   }, 4100);});
 
-updateSpinUI(); // khởi tạo hiển thị ban đầu (0 lượt, nút khoá)
+updateSpinUI(); 
 
 const randomBtn = document.getElementById("randomPlaceBtn");
 
@@ -2484,7 +2483,7 @@ randomBtn.addEventListener("click", function(){
 
     },40);
 });
-// ===== Chat hỗ trợ nổi góc màn hình (event delegation — không phụ thuộc vị trí dán code) =====
+// ===== Chat hỗ trợ nổi góc màn hình =====
 document.addEventListener('click', (e) => {
   const panel = document.getElementById('supportPanel');
   if (!panel) return;
